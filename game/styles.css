@@ -1,0 +1,18 @@
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#07140d;font-family:Verdana,Geneva,sans-serif;color:#fff}
+#stage{position:relative;width:min(1280px,100vw);margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:#1d7a3a}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at 50% 42%,rgba(4,24,14,.28),rgba(3,14,8,.78));text-align:center;padding:24px}
+#menu.hidden{display:none}
+#menu h1{font-size:64px;letter-spacing:3px;margin:0;text-shadow:0 4px 0 #0a3d1e,0 8px 24px #000}
+.sub{font-size:20px;color:#ffe27a;margin:8px 0 18px;font-weight:bold}
+.how{font-size:16px;line-height:1.65;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);
+ border-radius:12px;padding:12px 20px;margin:0 0 16px}
+.row{display:flex;gap:10px;margin-bottom:10px}
+button{font:inherit;font-weight:bold;cursor:pointer;border:2px solid #fff;border-radius:10px;
+ background:#123d24;color:#fff;padding:9px 18px}
+button.on{background:#ffd83d;color:#17300f;border-color:#ffd83d}
+#kickoff{font-size:24px;padding:13px 44px;background:#d7263d;border-color:#fff;margin-top:6px}
+#kickoff:hover{background:#f03a50}
+.tip{color:#cfe8d4;font-size:14px;margin-top:14px}

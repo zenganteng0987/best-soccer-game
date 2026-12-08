@@ -1,0 +1,70 @@
+// HUD scoreboard: broadcast bar with both teams, score, clock, stamina and shot power.
+'use strict';
+const FDhud = globalThis.FD = globalThis.FD || {};
+
+function drawBroadcastScoreboard(ctx, state) {
+  ctx.fillStyle = 'rgba(5,18,10,.92)';
+  roundRectHud(ctx, 240, 16, 800, 66, 14); ctx.fill();
+  ctx.strokeStyle = '#ffd83d'; ctx.lineWidth = 3; roundRectHud(ctx, 240, 16, 800, 66, 14); ctx.stroke();
+  // team chips
+  ctx.fillStyle = FDhud.TEAMS[0].shirt; roundRectHud(ctx, 258, 28, 196, 42, 9); ctx.fill();
+  ctx.fillStyle = FDhud.TEAMS[1].shirt; roundRectHud(ctx, 826, 28, 196, 42, 9); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 19px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(FDhud.TEAMS[0].name, 356, 50);
+  ctx.fillText(FDhud.TEAMS[1].name, 924, 50);
+  ctx.font = 'bold 40px Verdana';
+  ctx.fillText(state.score[0] + ' - ' + state.score[1], 640, 44);
+  ctx.font = 'bold 17px Verdana'; ctx.fillStyle = '#ffe83d';
+  ctx.fillText(FDhud.broadcastClockText(state) + (state.phase === 'fulltime' ? '  FT' : ''), 640, 72);
+  drawStaminaAndPowerBars(ctx, state);
+}
+
+function drawStaminaAndPowerBars(ctx, state) {
+  // stamina (green) and shot charge (orange) under the scoreboard, always readable
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; roundRectHud(ctx, 440, 88, 400, 30, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Verdana'; ctx.textAlign = 'left';
+  ctx.fillText('STAMINA', 452, 99);
+  ctx.fillStyle = '#234'; ctx.fillRect(530, 93, 190, 11);
+  ctx.fillStyle = state.stamina > 0.28 ? '#39d353' : '#e5534b';
+  ctx.fillRect(530, 93, 190 * Math.max(0, Math.min(1, state.stamina)), 11);
+  ctx.fillStyle = '#fff'; ctx.fillText('SHOT', 730, 99);
+  ctx.fillStyle = '#234'; ctx.fillRect(772, 93, 56, 11);
+  ctx.fillStyle = '#ff9f1c'; ctx.fillRect(772, 93, 56 * Math.max(0, Math.min(1, state.shotCharge)), 11);
+  if (state.message) {
+    ctx.font = 'bold 17px Verdana'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; roundRectHud(ctx, 440, 124, 400, 28, 8); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(state.message, 640, 139);
+  }
+}
+
+function drawBannerAndFullTime(ctx, state) {
+  if (state.phase === 'goal' || state.phase === 'fulltime') {
+    ctx.fillStyle = state.phase === 'goal' ? 'rgba(8,30,16,.55)' : 'rgba(5,16,10,.72)';
+    ctx.fillRect(0, 300, 1280, 200);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 92px Verdana';
+    ctx.fillStyle = '#ffd83d'; ctx.strokeStyle = '#5a3b00'; ctx.lineWidth = 8;
+    ctx.strokeText(state.banner, 640, 378); ctx.fillText(state.banner, 640, 378);
+    ctx.font = 'bold 26px Verdana'; ctx.fillStyle = '#fff';
+    ctx.fillText(state.bannerSub || '', 640, 448);
+    if (state.phase === 'fulltime') {
+      ctx.font = 'bold 34px Verdana';
+      ctx.fillText(FDhud.TEAMS[0].name + '  ' + state.score[0] + ' - ' + state.score[1] + '  ' + FDhud.TEAMS[1].name, 640, 492);
+      ctx.font = '18px Verdana'; ctx.fillStyle = '#ffe83d';
+      ctx.fillText('Press ENTER for a rematch', 640, 532);
+    }
+  }
+  if (state.paused && state.phase === 'play') {
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, 1280, 800);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 54px Verdana'; ctx.textAlign = 'center';
+    ctx.fillText('PAUSED', 640, 400);
+    ctx.font = '18px Verdana'; ctx.fillText('Press P to resume', 640, 445);
+  }
+}
+function roundRectHud(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+FDhud.drawBroadcastScoreboard = drawBroadcastScoreboard;
+FDhud.drawBannerAndFullTime = drawBannerAndFullTime;

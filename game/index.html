@@ -3,21 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harbour Lights: Night League Soccer</title>
-<link rel="stylesheet" href="style.css">
+<title>Floodlight Derby: Seven-a-Side</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main id="stage">
-  <canvas id="game-canvas" width="1280" height="800" aria-label="Harbour Lights night league soccer game"></canvas>
-  <p id="fallback">Harbour Lights needs a desktop browser with canvas, keyboard and mouse.</p>
+  <canvas id="pitch" width="1280" height="800" aria-label="Floodlight Derby soccer game"></canvas>
+  <div id="menu">
+    <h1>FLOODLIGHT DERBY</h1>
+    <p class="sub">Seven-a-Side &middot; Harbor Reds vs Metro Blues</p>
+    <p class="how"><b>WASD / Arrows</b> move &middot; <b>Mouse</b> aim &middot; <b>Click / J</b> pass (Shift = through pass)<br>
+    <b>Hold Space / K</b> charge shot, release to shoot &middot; <b>Shift</b> sprint (stamina) &middot; <b>L</b> tackle / press &middot; <b>P</b> pause</p>
+    <div class="row" role="group" aria-label="Match length">
+      <button data-minutes="1">1 min</button><button data-minutes="2" class="on">2 min</button><button data-minutes="3">3 min</button>
+    </div>
+    <div class="row" role="group" aria-label="Difficulty">
+      <button data-diff="0.8">Amateur</button><button data-diff="1" class="on">Pro</button><button data-diff="1.25">Legend</button>
+    </div>
+    <button id="kickoff">KICK OFF</button>
+    <p class="tip">Shape the attack: pass into space, sprint only when it counts, and lift the shot past the keeper.</p>
+  </div>
 </main>
-<script src="js/pitch.js"></script>
-<script src="js/crowd.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/players.js"></script>
-<script src="js/ball.js"></script>
-<script src="js/input.js"></script>
-<script src="js/match.js"></script>
-<script src="js/main.js"></script>
+<script src="pitch-render.js"></script>
+<script src="ball-physics.js"></script>
+<script src="player-ai.js"></script>
+<script src="goalkeeper.js"></script>
+<script src="match-clock.js"></script>
+<script src="crowd-and-confetti.js"></script>
+<script src="sound-synth.js"></script>
+<script src="input-controls.js"></script>
+<script src="hud-scoreboard.js"></script>
+<script src="main-game.js"></script>
 </body>
 </html>
