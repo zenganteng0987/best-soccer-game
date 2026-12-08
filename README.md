@@ -13,7 +13,10 @@ runs to full time. Static files only — open `game/index.html` in a desktop bro
 - **WASD / Arrow keys** — move the highlighted player
 - **Mouse** — aim passes and shots (dashed guide shows the line)
 - **Click / J** — pass to the teammate nearest your aim; **Shift+click** — through pass into space
-- **Hold Space / K, release** — charge a shot; longer charge means more power and more height
+- **Hold Space / K, release** — charge a shot toward the aim ring; release in the green
+  sweet spot for a true strike, overcharge into the red and it scatters or skies
+- The dotted lane previews the teammate a click pass will find, and the hint bar at the
+  bottom always names your next useful action
 - **Shift** — sprint, limited by the stamina bar
 - **L** — tackle / press, or switch to the player nearest a loose ball
 - **P** — pause · **Enter** — rematch after full time
@@ -21,12 +24,17 @@ runs to full time. Static files only — open `game/index.html` in a desktop bro
 
 ## Features
 
-- Passing that glides across the grass, through passes, and teammates who shape passing lanes
-- Opponents who press the ball and screen lanes; AI carriers dribble, pass under pressure, and shoot
-- Rising shots with height, a separating ground shadow, and a motion trail
-- Goalkeepers who track the ball, dive at full stretch, parry shots wide, and distribute
+- Passing that glides across the grass, through passes, a dotted lane preview, and a
+  third-man runner bursting beyond the ball for the through ball
+- Opponents who press, screen lanes and cover goal-side; AI carriers dribble, cut back
+  from wide angles, pass under pressure, and shoot
+- Rising shots with height, a separating ground shadow, a motion trail, and a
+  sweet-spot charge bar
+- Goalkeepers in their own colours who track the ball, dive at full stretch with gloves
+  leading, fingertip corner-bound shots wide, and distribute
 - Throw-ins, corner kicks, goal kicks, posts, and kickoffs after every goal
-- Crowd terraces and confetti that erupt when the ball crosses the line
+- Live shots / saves / possession stats, repeated on the full-time screen
+- Tiered crowd terraces, home reds and away blues, and confetti on a goal
 - Synthesized WebAudio sound: kicks, whistles, post ping, crowd swell — no audio files
 - Broadcast scoreboard with both teams, score, 90-minute clock, stamina and shot-power bars
 - Full-time screen with the result and a rematch
