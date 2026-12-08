@@ -1,21 +1,19 @@
-// Harbour Lights hand-in program (Node 22, standard library only).
-// Copies the static game and its screenshots beside this file into the output
-// directory, then writes dossier.json with the vendored make.fun library.
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
-
+// Floodlight Derby entry builder: copies the static game/ and screenshots/ beside this
+// file into the output directory (MAKEFUN_OUTPUT_DIR outside the grader, /output inside)
+// and writes dossier.json with the vendored make.fun library.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
+import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(outputDir, { recursive: true });
-cpSync(join(here, 'game'), join(outputDir, 'game'), { recursive: true });
-mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
+mkdirSync(out, { recursive: true });
+cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
 const caps: DossierCaps = {
@@ -26,5 +24,14 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, caps));
-console.log('Harbour Lights dossier written to ' + join(outputDir, 'dossier.json'));
+try {
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log('dossier.json written to ' + out);
+} catch (err) {
+  if (err instanceof DossierError) {
+    console.error('buildDossier refused this entry: ' + err.message);
+    process.exitCode = 1;
+  } else {
+    throw err;
+  }
+}
