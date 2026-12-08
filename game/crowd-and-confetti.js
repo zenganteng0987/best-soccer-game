@@ -3,26 +3,44 @@
 const FDcrowd = globalThis.FD = globalThis.FD || {};
 const CROWD_COLORS = ['#ffd83d', '#ffffff', '#d7263d', '#1557c0', '#ffb3c1', '#9be15d', '#f2c49b'];
 const crowdDots = [];
-for (let i = 0; i < 900; i++) {
-  const top = i % 2 === 0;
-  const hashA = Math.abs(Math.sin(i * 127.1) * 43758.5453) % 1;
-  const hashB = Math.abs(Math.sin(i * 311.7) * 12543.123) % 1;
-  crowdDots.push({
-    x: 20 + hashA * 1240,
-    y: top ? 104 + hashB * 40 : 750 + hashB * 26,
-    c: CROWD_COLORS[i % CROWD_COLORS.length],
-    ph: (i % 17) * 0.37,
-  });
+// Tiered terraces: neat seat rows of heads, home reds left, away blues right.
+for (let row = 0; row < 4; row++) {
+  for (let seat = 0; seat < 118; seat++) {
+    const i = row * 118 + seat;
+    const hash = Math.abs(Math.sin(i * 127.1) * 43758.5453) % 1;
+    const homeSide = seat < 78;
+    crowdDots.push({
+      x: 26 + seat * 10.6 + (row % 2) * 5,
+      y: 108 + row * 11,
+      c: hash < 0.42 ? (homeSide ? '#d7263d' : '#1557c0') : CROWD_COLORS[i % CROWD_COLORS.length],
+      ph: (i % 17) * 0.37,
+    });
+    crowdDots.push({
+      x: 26 + seat * 10.6 + (row % 2) * 5,
+      y: 754 + row * 10,
+      c: hash < 0.42 ? (homeSide ? '#d7263d' : '#1557c0') : CROWD_COLORS[(i + 3) % CROWD_COLORS.length],
+      ph: (i % 13) * 0.41,
+    });
+  }
 }
 
 function drawTerraceCrowd(ctx, state) {
-  ctx.fillStyle = '#10281a'; ctx.fillRect(0, 96, 1280, 54); ctx.fillRect(0, 720, 1280, 58);
-  const bounce = state.crowdEnergy > 0 ? 5 : 1.2;
+  // Stand tiers with aisle steps, then the crowd rows bounce on a goal.
+  for (let tier = 0; tier < 4; tier++) {
+    ctx.fillStyle = tier % 2 ? '#14301f' : '#10281a';
+    ctx.fillRect(0, 100 + tier * 12, 1280, 12);
+    ctx.fillStyle = tier % 2 ? '#10281a' : '#14301f';
+    ctx.fillRect(0, 748 + tier * 11, 1280, 11);
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  for (const aisleX of [318, 638, 958]) { ctx.fillRect(aisleX, 100, 7, 50); ctx.fillRect(aisleX, 748, 7, 44); }
+  const bounce = state.crowdEnergy > 0 ? 4.5 : 1;
   for (const d of crowdDots) {
+    const bob = Math.sin(state.time * (state.crowdEnergy > 0 ? 11 : 2.4) + d.ph) * bounce;
     ctx.fillStyle = d.c;
-    ctx.beginPath();
-    ctx.arc(d.x, d.y + Math.sin(state.time * (state.crowdEnergy > 0 ? 11 : 2.4) + d.ph) * bounce, 3.4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(d.x, d.y + bob, 3.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f2c49b';
+    ctx.beginPath(); ctx.arc(d.x, d.y - 3.4 + bob, 1.7, 0, Math.PI * 2); ctx.fill();
   }
   // ad boards
   ctx.fillStyle = '#0d3b8c'; ctx.fillRect(90, 720, 1100, 0);

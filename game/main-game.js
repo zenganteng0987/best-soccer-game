@@ -32,6 +32,7 @@ const state = {
   controlled: null, stamina: 1, shotCharge: 0, charging: false,
   banner: '', bannerSub: '', message: '', messageT: 0, crowdEnergy: 0, confetti: [],
   goalTimer: 0, restartTimer: 0, shotMode: null,
+  stats: { shots: [0, 0], saves: [0, 0], possession: [1, 1] },
 };
 state.controlled = state.players[6];
 
@@ -47,6 +48,7 @@ function resetKickoff(concededTeam) {
 
 function startMatch() {
   state.score = [0, 0]; state.elapsed = 0; state.stamina = 1; state.confetti = [];
+  state.stats = { shots: [0, 0], saves: [0, 0], possession: [1, 1] };
   state.phase = 'play'; state.paused = false;
   resetKickoff(0);
   showMessage('Kick off — Harbor Reds to attack right');
@@ -92,9 +94,12 @@ function releaseChargedShot() {
   const p = state.controlled;
   if (state.phase !== 'play' || state.ball.owner !== p) { state.shotCharge = 0; return; }
   const aimX = FDmain.mouseAim.x, aimY = FDmain.mouseAim.y;
-  const angle = Math.atan2(aimY - p.y, aimX - p.x);
+  // Sweet spot 0.55-0.85 flies true; overcharging scatters and skies the shot.
+  const scatter = state.shotCharge > 0.85 ? (Math.random() - 0.5) * 0.16 : 0;
+  const angle = Math.atan2(aimY - p.y, aimX - p.x) + scatter;
   const power = 520 + state.shotCharge * 620;
   const height = 6 + state.shotCharge * 34; // longer charge lifts the ball over the keeper
+  state.stats.shots[0]++;
   FDmain.launchBall(state.ball, angle, power, height);
   state.ball.lastTouch = 0; state.ball.intended = null;
   FDmain.playKickSound(power);
@@ -105,6 +110,7 @@ function aiShoot(player) {
   const goalX = player.team === 0 ? P.x + P.w : P.x;
   const aimY = CY + (Math.random() < 0.5 ? -1 : 1) * (26 + Math.random() * 30);
   const angle = Math.atan2(aimY - player.y, goalX - player.x);
+  state.stats.shots[player.team]++;
   FDmain.launchBall(state.ball, angle, 700 + Math.random() * 260, 8 + Math.random() * 26);
   state.ball.lastTouch = player.team; state.ball.intended = null;
   FDmain.playKickSound(700);
@@ -189,7 +195,7 @@ function updatePlayers(dt) {
     if (p.role === 'GK') {
       const action = FDmain.diveGoalkeeper(p, b, state);
       if (!b.owner && Math.hypot(p.x - b.x, p.y - b.y) < 30 && b.height < 52 && Math.hypot(b.vx, b.vy) > 240) {
-        FDmain.parryShotAway(p, b); showMessage('Saved by the keeper!');
+        FDmain.parryShotAway(p, b); state.stats.saves[p.team]++; showMessage('Saved by the keeper!');
       } else if (!b.owner && Math.hypot(p.x - b.x, p.y - b.y) < 26 && Math.hypot(b.vx, b.vy) <= 240) {
         b.owner = p; b.vx = b.vy = 0;
         setTimeout(() => { if (state.ball.owner === p && state.phase === 'play') {
@@ -293,6 +299,7 @@ function update(dt) {
     return;
   }
   if (state.phase !== 'play' || state.paused) return;
+  if (state.ball.owner) state.stats.possession[state.ball.owner.team] += dt;
   if (state.charging) state.shotCharge = Math.min(1, state.shotCharge + dt * 1.5);
   updatePlayers(dt);
   updateBall(dt);
@@ -302,10 +309,28 @@ function update(dt) {
 function drawAimGuide() {
   const p = state.controlled;
   if (state.phase !== 'play' || state.ball.owner !== p) return;
-  ctx.strokeStyle = 'rgba(255,232,61,.75)'; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
+  // Dotted passing lane to the teammate a click would find, plus the aim ring
+  // a charged shot will fly toward: both reads before you commit.
+  const mate = nearestTeammateToAim(p, false);
+  if (mate) {
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 1; i <= 7; i++) {
+      const t = i / 8;
+      ctx.beginPath();
+      ctx.arc(p.x + (mate.x - p.x) * t, p.y + (mate.y - p.y) * t, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(mate.x, mate.y + 15, 20, 9, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,232,61,.85)'; ctx.lineWidth = 3; ctx.setLineDash([8, 8]);
   ctx.beginPath(); ctx.moveTo(p.x, p.y);
   ctx.lineTo(p.x + (FDmain.mouseAim.x - p.x) * 0.34, p.y + (FDmain.mouseAim.y - p.y) * 0.34);
   ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = '#ffe83d'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(FDmain.mouseAim.x, FDmain.mouseAim.y, 13, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(FDmain.mouseAim.x, FDmain.mouseAim.y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffe83d'; ctx.fill();
 }
 
 function draw() {
@@ -325,6 +350,8 @@ function poseShotScene(kind) {
   document.getElementById('menu').classList.add('hidden');
   state.phase = 'play'; state.score = [2, 1]; state.elapsed = state.durationSec * 0.68;
   state.stamina = 0.72; state.shotCharge = kind === 'attack' ? 0.8 : 0.25;
+  state.stats = { shots: [7, 5], saves: [3, 4], possession: [54, 46] };
+  FDmain.mouseAim.x = 1060; FDmain.mouseAim.y = 372;
   const pose = [
     [150, CY], [330, 300], [330, 580], [520, 435], [560, 270], [560, 610], [760, 420],
     [1130, CY], [950, 320], [950, 560], [760, 560], [720, 280], [860, 435], [520, 520],
@@ -332,11 +359,14 @@ function poseShotScene(kind) {
   state.players.forEach((p, i) => { p.x = pose[i][0]; p.y = pose[i][1]; p.anim = i * 1.3; });
   state.controlled = state.players[6];
   if (kind === 'cover') {
+    FDmain.mouseAim.x = 880; FDmain.mouseAim.y = 300;
+    state.players[4].x = 880; state.players[4].y = 300; // winger on the third-man run
     state.ball = { x: 782, y: 428, vx: 0, vy: 0, height: 0, vz: 0, spin: 1, owner: state.players[6], lastTouch: 0, trail: [] };
     showMessage('Harbor Reds shape the attack');
   } else if (kind === 'attack') {
     state.players[6].x = 880; state.players[6].y = 400;
     state.players[7].y = CY - 44; // keeper mid-dive
+    state.players[7].diveT = 0.4; state.players[7].diveY = CY - 70;
     state.ball = { x: 1015, y: 392, vx: 700, vy: -60, height: 30, vz: 40, spin: 3, owner: null, lastTouch: 0,
       trail: [{ x: 940, y: 402, h: 12 }, { x: 968, y: 398, h: 20 }, { x: 992, y: 395, h: 26 }] };
     showMessage('Rising shot — keeper at full stretch!');

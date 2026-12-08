@@ -29,10 +29,12 @@ function diveGoalkeeper(keeper, ball, state) {
 
 function parryShotAway(keeper, ball) {
   // A save pushes the ball wide and back into play instead of swallowing it.
+  // Corner-bound shots get only fingertips: weaker, higher parry, rebound live.
   const away = keeper.team === 0 ? 1 : -1;
   const wide = ball.y < FDgk.PITCH.y + FDgk.PITCH.h / 2 ? -1 : 1;
-  ball.vx = away * (260 + Math.random() * 140);
-  ball.vy = wide * (180 + Math.random() * 160);
+  const fingertips = Math.abs(ball.y - (FDgk.PITCH.y + FDgk.PITCH.h / 2)) > FDgk.PITCH.goalHalf - 18;
+  ball.vx = away * (fingertips ? 170 + Math.random() * 90 : 260 + Math.random() * 140);
+  ball.vy = wide * (fingertips ? 260 + Math.random() * 120 : 180 + Math.random() * 160);
   ball.height = Math.max(ball.height, 14);
   ball.vz = 90;
   ball.owner = null;

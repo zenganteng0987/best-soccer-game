@@ -60,7 +60,31 @@ function drawGoalsWithNets(ctx) {
 }
 
 function drawPlayerKit(ctx, p, hasBall, controlled) {
-  const t = FD.TEAMS[p.team];
+  const base = FD.TEAMS[p.team];
+  // Keepers wear their own colours so the last line reads at a glance.
+  const t = p.role === 'GK'
+    ? { shirt: p.team === 0 ? '#f5c400' : '#7b2d8b', trim: '#141414', shorts: '#141414', skin: base.skin }
+    : base;
+  const diving = p.role === 'GK' && p.diveT > 0;
+  if (diving) {
+    // Full-stretch dive: body horizontal toward the ball side, gloves leading.
+    const dirY = p.diveY >= p.y ? 1 : -1;
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 16, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = t.shirt; ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - dirY * 18); ctx.lineTo(p.x, p.y + dirY * 14); ctx.stroke();
+    ctx.strokeStyle = t.shorts; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - dirY * 18); ctx.lineTo(p.x - 10, p.y - dirY * 34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - dirY * 18); ctx.lineTo(p.x + 10, p.y - dirY * 32); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(p.x - 6, p.y + dirY * 24, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x + 7, p.y + dirY * 22, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = t.skin;
+    ctx.beginPath(); ctx.arc(p.x, p.y + dirY * 8, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(p.number), p.x, p.y - dirY * 6);
+    return;
+  }
   ctx.fillStyle = 'rgba(0,0,0,.32)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 17, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
   if (controlled) {
